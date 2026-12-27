@@ -1,0 +1,17 @@
+{
+  "name": "台灣大巨蛋全壘打大賽：變化球對決×特大號轟炸",
+  "short_name": "大巨蛋全壘打",
+  "description": "本壘板直面火球、滑球、指叉球與魔鬼蝴蝶球！台北大巨蛋、洲際、澄清湖三大球場、雙人全壘打 PK 與傳說球棒收藏架。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b132b",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "./assets/icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

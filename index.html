@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f59e0b" />
+  <title>台灣大巨蛋全壘打大賽：變化球對決×特大號轟炸</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icon.jpg" />
+  <link rel="apple-touch-icon" href="./assets/icon.jpg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-stack">
+      <div class="hud-top">
+        <div class="brand">
+          <img src="./assets/icon.jpg" alt="大巨蛋全壘打" class="brand-icon" />
+          <div>
+            <h1>台灣大巨蛋全壘打大賽</h1>
+            <p class="subtitle">6 種變化球對決 × 雙人 PK × 傳說球棒架</p>
+          </div>
+        </div>
+        <div class="hud-stats">
+          <div class="stat-pill"><span>⚾ 生涯全壘打</span><strong id="career-hr">0 轟</strong></div>
+          <div class="stat-pill gold-pill"><span>📏 最遠紀錄</span><strong id="career-max">0 m</strong></div>
+          <button id="btn-autotrack" class="hud-btn active" type="button" title="切換智慧追球或純手動瞄準">🎯 追球輔助</button>
+          <button id="btn-mute" class="hud-btn icon-only" type="button" aria-label="音效開關">🔊</button>
+        </div>
+      </div>
+
+      <!-- Mode & Stadium Tabs -->
+      <div class="selector-row">
+        <div class="seg-group" id="mode-tabs" role="tablist" aria-label="模式切換">
+          <button class="seg-btn active" data-mode="derby" type="button">🏆 10 球大賽</button>
+          <button class="seg-btn" data-mode="vs" type="button">⚔️ 雙人輪流 PK</button>
+          <button class="seg-btn" data-mode="practice" type="button">🎯 特訓打擊場</button>
+        </div>
+        <div class="seg-group" id="stadium-tabs" role="tablist" aria-label="球場切換"></div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left: Stadium Canvas & Batting Controls -->
+      <section class="stadium-panel">
+        <!-- Live Scoreboard Bar -->
+        <div class="scoreboard-bar">
+          <div class="sb-cell">
+            <span class="sb-label" id="sb-turn-label">目前打者</span>
+            <strong id="sb-score">0 分</strong>
+          </div>
+          <div class="sb-cell">
+            <span class="sb-label">全壘打 / 連轟</span>
+            <strong id="sb-hr">0 轟 • 🔥0</strong>
+          </div>
+          <div class="sb-cell">
+            <span class="sb-label">剩餘球數</span>
+            <strong id="sb-left">10 球</strong>
+          </div>
+          <div class="sb-cell">
+            <span class="sb-label">來球速 / 球種</span>
+            <strong id="sb-pitch">準備投球</strong>
+          </div>
+        </div>
+
+        <!-- Practice Pitch Filter (only shown in practice mode) -->
+        <div id="practice-bar" class="practice-bar" hidden>
+          <span>🎯 特訓球種：</span>
+          <select id="practice-pitch-select" aria-label="選擇特訓球種"></select>
+        </div>
+
+        <!-- Canvas Viewport -->
+        <div class="canvas-wrap">
+          <canvas id="derby-canvas" width="560" height="430" aria-label="棒球場打擊畫面"></canvas>
+        </div>
+
+        <!-- Big Tactile Swing Bar -->
+        <div class="action-bar">
+          <button id="btn-swing" class="swing-btn" type="button">
+            <span id="swing-btn-label">⚾ 開始全壘打大賽！</span>
+            <small id="swing-btn-sub">點畫面 / 按空白鍵 揮棒 • 黃圈縮到球上就是甜蜜點！</small>
+          </button>
+          <button id="btn-restart" class="restart-btn" type="button" title="重新開局">🔄 重開</button>
+        </div>
+
+        <!-- Last Hit Statcast Telemetry -->
+        <div id="statcast-bar" class="statcast-bar">
+          <span>📊 最新擊球數據：等待開打！黃色時機圈縮到棒球瞬間用力揮擊！</span>
+        </div>
+      </section>
+
+      <!-- Right: Always-Visible Legendary Bat Rack & Pitch Scouting Guide -->
+      <aside class="locker-panel">
+        <div class="locker-head">
+          <div>
+            <h2>🏏 傳說球棒收藏架</h2>
+            <p id="bat-sub" class="locker-sub">擊出全壘打自動解鎖更強神兵球棒！</p>
+          </div>
+          <button id="btn-card-export" class="mini-btn" type="button">📸 存戰績卡</button>
+        </div>
+
+        <div id="bat-rack" class="bat-rack"></div>
+
+        <div class="scout-card">
+          <h3>📖 本場 6 大球種情蒐</h3>
+          <div id="pitch-list" class="pitch-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Session Finish Modal -->
+  <div id="finish-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-badge" id="finish-badge">🏆 全壘打大賽結束！</div>
+      <h2 id="finish-title">表現精彩！</h2>
+      <p id="finish-desc" class="finish-desc"></p>
+      <div class="finish-metrics" id="finish-metrics"></div>
+      <div class="modal-actions">
+        <button id="btn-finish-export" class="modal-btn gold-btn" type="button">📸 下載全壘打戰績卡</button>
+        <button id="btn-finish-again" class="modal-btn primary-btn" type="button">⚾ 再打一場！</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
